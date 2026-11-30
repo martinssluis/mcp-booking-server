@@ -16,10 +16,14 @@ public class BookingTools {
     @Tool(name = "getBookingDetails",
             description = "Obtém os detalhes completos de uma reserva com base em seu número de identificação (bookingId).")
     public String getBookingDetails(
-            @ToolArg(description = "O ID numérico único da reserva (ex: 12345)") long bookingId) {
-        return bookingService.getBookingDetails(bookingId)
+            @ToolArg(description = "O ID numérico único da reserva (ex: 12345)") String bookingId) {
+        Long id = parseBookingId(bookingId);
+        if (id == null) {
+            return "ID de reserva inválido: " + bookingId;
+        }
+        return bookingService.getBookingDetails(id)
                 .map(Booking::toString)
-                .orElse("Reserva com ID " + bookingId + " não encontrada.");
+                .orElse("Reserva com ID " + id + " não encontrada.");
     }
 
     @Tool(name = "cancelBooking",
@@ -28,11 +32,24 @@ public class BookingTools {
                 O usuário deve estar autenticado.
             """)
     public String cancelBooking(
-            @ToolArg(description = "ID da reserva a cancelar") long bookingId,
+            @ToolArg(description = "ID numérico da reserva a cancelar (ex: 12345)") String bookingId,
             @ToolArg(description = "Usuário que está tentando cancelar a reserva") String name) {
-        return bookingService.cancelBooking(bookingId, name)
+        Long id = parseBookingId(bookingId);
+        if (id == null) {
+            return "ID de reserva inválido: " + bookingId;
+        }
+        return bookingService.cancelBooking(id, name)
                 .map(b -> "Reserva " + b.id() + " cancelada com sucesso.")
                 .orElse("Não foi possível cancelar a reserva. Verifique se o ID está correto e se você tem permissão.");
+    }
+
+    // Modelos leves costumam enviar o ID como texto ("67890") em vez de número.
+    private Long parseBookingId(String bookingId) {
+        try {
+            return Long.parseLong(bookingId.trim());
+        } catch (NumberFormatException | NullPointerException e) {
+            return null;
+        }
     }
 
     @Tool(name = "listPackagesByCategory",
