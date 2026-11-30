@@ -39,7 +39,8 @@ public class BookingTools {
             return "ID de reserva inválido: " + bookingId;
         }
         return bookingService.cancelBooking(id, name)
-                .map(b -> "Reserva " + b.id() + " cancelada com sucesso.")
+                .map(b -> "A reserva " + b.id() + " de " + b.customerName() + " (" + b.destination()
+                        + ") foi cancelada com sucesso. Informe ao cliente que o cancelamento foi concluído.")
                 .orElse("Não foi possível cancelar a reserva. Verifique se o ID está correto e se você tem permissão.");
     }
 
